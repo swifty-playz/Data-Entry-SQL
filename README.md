@@ -10,6 +10,7 @@ A command-line Python utility for creating, querying, updating, and managing SQL
 * **Safe Row Updates & Deletions:** Previews matching rows from `WHERE` conditions and asks for confirmation before modifying or deleting data (`ALL` / `DELETE ALL` supported).
 * **Schema-Aware Row Insertion:** Reads table metadata via `PRAGMA table_info()` to prompt for each column's exact data type and constraints.
 * **Custom SQL Query Runner:** Supports executing multi-line SQL statements directly from the terminal with error handling.
+* **CSV Automation:** Supports automically importing data into the database with a .csv file.
 
 ---
 
@@ -22,13 +23,14 @@ A command-line Python utility for creating, querying, updating, and managing SQL
 6. **Insert row to table** — Insert new records guided by column types and constraints.
 7. **Delete row of table** — Remove specific rows by column match (or `DELETE ALL`) after previewing matches.
 8. **Run custom SQL** - Run custom SQL queries against the database.
+9. **CSV Automation** - Automatically imports data from .csv file into a table.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-* **Python 3.x** (Uses only built-in `sqlite3` module-no `pip install` required)
+* **Python 3.x** (Uses only built-in `sqlite3` and `csv` modules-no `pip install` required)
 
 ### How to Run
 1. Clone or download this repository.

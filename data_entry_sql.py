@@ -1,4 +1,5 @@
 import sqlite3
+import csv
 
 def see_tables(conn, cursor):
 	print("==== VIEW THE TABLES ====\n")
@@ -348,6 +349,75 @@ def run_custom_sql(conn, cursor):
 		print()
 	except sqlite3.Error as e:
 		print(f"SQL Error: {e}\n")
+		
+def csv_automation(conn, cursor):
+	# Pick the File and Table
+	while True:
+		filename = input("Enter stem of your .csv file ('Q' to quit): ")
+		
+		if filename == "Q":
+			print("\nCancelled CSV Automation.\n")
+			return
+			
+		filename = filename + ".csv"
+			
+		try:
+			with open(filename):
+				break
+		except FileNotFoundError:
+			print("\nError: CSV file doesn't exist.\n")
+	
+	# List existing tables
+	cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
+	# Extract the table names from the list of tuples
+	tables = [row[0] for row in cursor.fetchall()]
+	print("\nAvailable tables:")
+	print(tables, end="\n\n")
+	
+	# Ask user which table to import into
+	table = input("Enter name of table to import into: ")
+	
+	# Validate against schema
+	cursor.execute(f"PRAGMA table_info({table});")
+	columns_info = cursor.fetchall()
+	valid_columns = [col[1] for col in columns_info]
+	
+	if not columns_info:
+		print(f"\nError: Table '{table}' does not exist\n")
+		return
+	
+	# Read the header
+	with open(filename, mode="r", newline="", encoding="utf-8") as f:
+		reader = csv.reader(f)
+		
+		# Grab Row 1 as a list of strings (e.g., ['title', 'author', 'year'])
+		# Also advances the reader so the upcoming loop starts on Row 2
+		headers = next(reader, None)
+		
+		if headers is None:
+			print("Error: CSV file is empty.")
+			return
+			
+		if headers != valid_columns:
+			print(f"Error: Header doesn't match the columns ({valid_columns}) of the table {table}.")
+			return
+	
+		# Build the query dynamically
+		cols_str = ", ".join(headers)
+		placeholders = ", ".join(["?"] * len(headers))
+		sql = f"INSERT INTO {table} ({cols_str}) VALUES ({placeholders})"
+	
+		# Loop and insert
+		# Now looping over 'reader' will automatically start at Row 2
+		for row in reader:
+			try:
+				conn.execute(sql, row)
+				conn.commit()
+			except sqlite3.Error as e:
+				print(f"\nSQL Error:{e}\n")
+				return
+		
+		print(f"\nSuccessfully imported the data from {filename} into the '{table}' table.\n")
 
 def main():
 	print("If you already have a database, check that this tool is in the same directory as it.")
@@ -377,8 +447,9 @@ def main():
 		print("[6] Insert row to table")
 		print("[7] Delete row of table")
 		print("[8] Run custom SQL")
+		print("[9] CSV Automation")
 		
-		action = input("\nSelect action (1-8) or 'Q' to quit: ").lower()
+		action = input("\nSelect action (1-9) or 'Q' to quit: ").lower()
 		print()
 		
 		if action == "1":
@@ -404,6 +475,9 @@ def main():
 			
 		elif action == "8":
 			run_custom_sql(conn, cursor)
+			
+		elif action == "9":
+			csv_automation(conn, cursor)
 			
 		elif action == "q":
 			print("\nExiting the program...")
